@@ -28,9 +28,9 @@ jobs:
       - name: Install test dependencies
         run: pip install pytest
 
-      - name: Validate channel manifests are well-formed JSON
+      - name: Validate channel manifests and statistics are well-formed JSON
         run: |
-          for f in channels/*.json; do
+          for f in channels/*.json $(find stats -name '*.json'); do
             python3 -m json.tool "$f" > /dev/null
           done
 

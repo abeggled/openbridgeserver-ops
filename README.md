@@ -41,6 +41,18 @@ Fehlermeldung ab, statt eine leere/fehlerhafte Installation zu versuchen.
 `docker pull <image>@<digest>`), `lxc` von `obs-update` auf LXC-Installationen. Beide Blöcke
 werden unabhängig voneinander befüllt/promotet.
 
+## Nutzungsstatistik
+
+Unter `stats/` liegt die zusammengefasste, anonyme Nutzungsstatistik der Installationen, die ihr
+zugestimmt haben ([openbridgeserver#1235](https://github.com/abeggled/openbridgeserver/issues/1235)):
+`stats/latest.json` und ein Stand pro Tag als `stats/YYYY-MM-DD.json`. Ein täglicher Lauf auf dem
+Server ([`telemetry/daily.sh`](https://github.com/abeggled/openbridge-www/blob/main/telemetry/daily.sh))
+committet sie direkt auf `main`.
+
+Die Zahlen umfassen die letzten 90 Tage; `active_7d` und `active_30d` zählen Installationen, die
+sich in diesem Zeitraum gemeldet haben. Werte mit weniger als fünf Installationen stehen
+zusammengefasst unter `other`. Installations-IDs werden nicht veröffentlicht; ein Test prüft das.
+
 ## Automatischer Canary-Write
 
 Nach jedem erfolgreichen Tag-Push im Hauptrepo schreiben `release.yml` (Docker-Digest) und
@@ -69,5 +81,7 @@ zusätzliches Secret nötig, da alles same-repo passiert).
    (`abeggled/openbridgeserver-ops`), Permissions → `Contents: Read and write`.
 2. Das Token als Repository-Secret `OPS_REPO_TOKEN` im Hauptrepo hinterlegen
    (Settings → Secrets and variables → Actions).
-3. Optional: Branch Protection auf `main` in diesem Repo aktivieren, Required Status Check =
+3. Für die Nutzungsstatistik: auf dem Server einen Deploy Key mit Schreibrecht für dieses Repo
+   anlegen und `daily.sh` einrichten (Anleitung in `openbridge-www/telemetry/README.md`).
+4. Optional: Branch Protection auf `main` in diesem Repo aktivieren, Required Status Check =
    der `test`-Job aus `.github/workflows/test.yml`.
