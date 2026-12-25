@@ -41,6 +41,22 @@ Fehlermeldung ab, statt eine leere/fehlerhafte Installation zu versuchen.
 `docker pull <image>@<digest>`), `lxc` von `obs-update` auf LXC-Installationen. Beide Blöcke
 werden unabhängig voneinander befüllt/promotet.
 
+## Nutzungsstatistik
+
+Unter `stats/` liegt die zusammengefasste, anonyme Nutzungsstatistik der Installationen, die ihr
+zugestimmt haben ([openbridgeserver#1235](https://github.com/abeggled/openbridgeserver/issues/1235)):
+`stats/latest.json` und ein Stand pro Tag als `stats/YYYY-MM-DD.json`. Ein täglicher Lauf auf dem
+Server sammelt die Zahlen über den Telemetrie-Container und veröffentlicht sie mit
+[`scripts/publish_stats.py`](scripts/publish_stats.py). Das Skript prüft den Export vor dem Commit
+und Push auf `main`. Scheitert die Prüfung, bleiben die zuletzt veröffentlichten Dateien erhalten.
+Jeder Lauf verwendet einen temporären Checkout des aktuellen `origin/main`. Nach einem
+fehlgeschlagenen Push kann der Job erneut ausgeführt werden, auch wenn `main` inzwischen
+einen Canary-Commit erhalten hat.
+
+Die Zahlen umfassen die letzten 90 Tage; `active_7d` und `active_30d` zählen Installationen, die
+sich in diesem Zeitraum gemeldet haben. Werte mit weniger als fünf Installationen stehen
+zusammengefasst unter `other`. Installations-IDs werden nicht veröffentlicht; ein Test prüft das.
+
 ## Automatischer Canary-Write
 
 Nach jedem erfolgreichen Tag-Push im Hauptrepo schreiben `release.yml` (Docker-Digest) und
@@ -69,5 +85,19 @@ zusätzliches Secret nötig, da alles same-repo passiert).
    (`abeggled/openbridgeserver-ops`), Permissions → `Contents: Read and write`.
 2. Das Token als Repository-Secret `OPS_REPO_TOKEN` im Hauptrepo hinterlegen
    (Settings → Secrets and variables → Actions).
-3. Optional: Branch Protection auf `main` in diesem Repo aktivieren, Required Status Check =
+3. Für die Nutzungsstatistik: auf dem Server einen Deploy Key mit Schreibrecht für dieses Repo
+   anlegen. Vor dem ersten Lauf als Benutzer, unter dem der Cronjob läuft, die Git-Identität
+   im Deployment-Checkout von `main` setzen. Name und E-Mail sind Beispiele für die Statistik-Commits.
+
+   ```sh
+   git -C /pfad/openbridgeserver-ops config --local user.name "OBS Telemetrie"
+   git -C /pfad/openbridgeserver-ops config --local user.email "obs-telemetry@example.invalid"
+   ```
+
+   Danach den täglichen Lauf für diesen Benutzer einrichten, zum Beispiel
+   `17 3 * * * python3 /pfad/openbridgeserver-ops/scripts/publish_stats.py`.
+   Der Telemetrie-Container heisst standardmässig `telemetry`. Bei einem anderen Namen
+   `TELEMETRY_CONTAINER` setzen. Einen bestehenden Cron-Eintrag für `telemetry/daily.sh`
+   aus `openbridge-www` durch diesen Eintrag ersetzen.
+4. Optional: Branch Protection auf `main` in diesem Repo aktivieren, Required Status Check =
    der `test`-Job aus `.github/workflows/test.yml`.
