@@ -9,6 +9,7 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 REPO_DIR = Path(__file__).resolve().parents[1]
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE)
@@ -48,8 +49,28 @@ def validate(text: str) -> str:
     return day
 
 
-def git(*args: str, capture_output: bool = False) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run(["git", *args], cwd=REPO_DIR, check=True, capture_output=capture_output)
+def git(*args: str, cwd: Path = REPO_DIR, capture_output: bool = False) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=capture_output)
+
+
+def publish(snapshot: bytes, day: str) -> None:
+    git("fetch", "origin", "refs/heads/main:refs/remotes/origin/main")
+    with TemporaryDirectory(prefix="obs-stats-") as tmp:
+        checkout = Path(tmp) / "publish"
+        git("worktree", "add", "--detach", str(checkout), "refs/remotes/origin/main")
+        try:
+            paths = ["stats/latest.json", f"stats/{day}.json"]
+            for path in paths:
+                (checkout / path).write_bytes(snapshot)
+            git("add", "--", *paths, cwd=checkout)
+            if not git("diff", "--cached", "--name-only", "--", *paths, cwd=checkout, capture_output=True).stdout:
+                print(f"Statistics for {day} are already published.")
+                return
+            git("commit", "-m", f"chore(stats): telemetry statistics {day}", cwd=checkout)
+            git("push", "origin", "HEAD:main", cwd=checkout)
+        finally:
+            # Discard an unpublished commit without changing the deployment checkout.
+            git("worktree", "remove", "--force", str(checkout))
 
 
 def main() -> int:
@@ -62,16 +83,7 @@ def main() -> int:
         print(f"Statistics rejected: {exc}", file=sys.stderr)
         return 1
 
-    git("pull", "--ff-only", "origin", "main")
-    paths = ["stats/latest.json", f"stats/{day}.json"]
-    for path in paths:
-        (REPO_DIR / path).write_bytes(result.stdout)
-    git("add", "--", *paths)
-    if not git("diff", "--cached", "--name-only", "--", *paths, capture_output=True).stdout:
-        print(f"Statistics for {day} are already published.")
-        return 0
-    git("commit", "--only", "-m", f"chore(stats): telemetry statistics {day}", "--", *paths)
-    git("push", "origin", "HEAD:main")
+    publish(result.stdout, day)
     return 0
 
 

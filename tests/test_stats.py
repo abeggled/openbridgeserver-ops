@@ -56,32 +56,33 @@ def test_validator_rejects_small_groups_and_installation_ids():
         publisher.validate(json.dumps(stats))
 
 
-def test_publisher_validates_before_changing_files_or_pushing(tmp_path):
+def git(checkout, *args):
+    return subprocess.run(["git", *args], cwd=checkout, check=True, capture_output=True).stdout
+
+
+def set_git_identity(checkout):
+    git(checkout, "config", "user.name", "Stats Test")
+    git(checkout, "config", "user.email", "stats@example.invalid")
+
+
+@pytest.fixture
+def stats_repo(tmp_path):
     remote = tmp_path / "origin.git"
+    git(tmp_path, "init", "--bare", "-b", "main", str(remote))
     checkout = tmp_path / "checkout"
-    checkout.mkdir()
+    git(tmp_path, "clone", str(remote), str(checkout))
+    set_git_identity(checkout)
 
-    def git(*args):
-        return subprocess.run(["git", *args], cwd=checkout, check=True, capture_output=True).stdout
-
-    git("init", "--bare", str(remote))
-    git("init", "-b", "main")
-    git("config", "user.name", "Stats Test")
-    git("config", "user.email", "stats@example.invalid")
-    git("remote", "add", "origin", str(remote))
     scripts = checkout / "scripts"
     scripts.mkdir()
     (scripts / PUBLISHER.name).write_bytes(PUBLISHER.read_bytes())
     stats_dir = checkout / "stats"
     stats_dir.mkdir()
-    latest = stats_dir / "latest.json"
-    previous = snapshot()
-    previous["date"] = "2026-12-24"
-    latest.write_text(json.dumps(previous), encoding="utf-8")
-    git("add", ".")
-    git("commit", "-m", "Previous snapshot")
-    git("push", "origin", "main")
-    previous_head = git("rev-parse", "HEAD")
+    previous = snapshot() | {"date": "2026-12-24"}
+    (stats_dir / "latest.json").write_text(json.dumps(previous), encoding="utf-8")
+    git(checkout, "add", ".")
+    git(checkout, "commit", "-m", "Previous snapshot")
+    git(checkout, "push", "origin", "main")
 
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -90,25 +91,72 @@ def test_publisher_validates_before_changing_files_or_pushing(tmp_path):
     docker.chmod(0o755)
     fixture = tmp_path / "producer.json"
     env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "STATS_FIXTURE": str(fixture)}
-    command = [sys.executable, str(scripts / PUBLISHER.name)]
+
+    def run(stats):
+        fixture.write_text(json.dumps(stats), encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, str(scripts / PUBLISHER.name)], env=env, capture_output=True, text=True
+        )
+
+    return remote, checkout, run
+
+
+def test_publisher_validates_before_changing_files_or_pushing(stats_repo):
+    remote, checkout, run = stats_repo
+    latest = checkout / "stats" / "latest.json"
+    previous = latest.read_text(encoding="utf-8")
+    previous_head = git(checkout, "rev-parse", "HEAD")
 
     stats = snapshot()
     stats["version"]["too-small"] = 1
-    fixture.write_text(json.dumps(stats), encoding="utf-8")
-    failed = subprocess.run(command, env=env, capture_output=True, text=True)
+    failed = run(stats)
     assert failed.returncode == 1
     assert "group below minimum" in failed.stderr
-    assert json.loads(latest.read_text(encoding="utf-8")) == previous
-    assert not (stats_dir / "2026-12-25.json").exists()
-    assert git("rev-parse", "HEAD") == previous_head
-    assert git("--git-dir", str(remote), "rev-parse", "main") == previous_head
+    assert latest.read_text(encoding="utf-8") == previous
+    assert not (checkout / "stats" / "2026-12-25.json").exists()
+    assert git(checkout, "rev-parse", "HEAD") == previous_head
+    assert git(remote, "rev-parse", "main") == previous_head
 
     stats = snapshot()
-    fixture.write_text(json.dumps(stats), encoding="utf-8")
-    subprocess.run(command, env=env, check=True, capture_output=True)
-    assert json.loads(git("--git-dir", str(remote), "show", "main:stats/latest.json")) == stats
-    assert json.loads(git("--git-dir", str(remote), "show", "main:stats/2026-12-25.json")) == stats
+    published = run(stats)
+    assert published.returncode == 0, published.stderr
+    assert json.loads(git(remote, "show", "main:stats/latest.json")) == stats
+    assert json.loads(git(remote, "show", "main:stats/2026-12-25.json")) == stats
 
-    published_head = git("--git-dir", str(remote), "rev-parse", "main")
-    subprocess.run(command, env=env, check=True, capture_output=True)
-    assert git("--git-dir", str(remote), "rev-parse", "main") == published_head
+    published_head = git(remote, "rev-parse", "main")
+    repeated = run(stats)
+    assert repeated.returncode == 0, repeated.stderr
+    assert git(remote, "rev-parse", "main") == published_head
+    assert git(checkout, "rev-parse", "HEAD") == previous_head
+
+
+@pytest.mark.parametrize("canary_update", [False, True])
+def test_failed_stats_push_is_retried(stats_repo, tmp_path, canary_update):
+    remote, checkout, run = stats_repo
+    previous_head = git(remote, "rev-parse", "main")
+    worktrees = git(checkout, "worktree", "list", "--porcelain")
+
+    hook = remote / "hooks" / "pre-receive"
+    hook.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+    hook.chmod(0o755)
+    assert run(snapshot()).returncode != 0
+    assert git(remote, "rev-parse", "main") == previous_head
+    assert git(checkout, "rev-parse", "HEAD") == previous_head
+    assert git(checkout, "worktree", "list", "--porcelain") == worktrees
+    hook.unlink()
+
+    if canary_update:
+        canary = tmp_path / "canary"
+        git(tmp_path, "clone", str(remote), str(canary))
+        set_git_identity(canary)
+        (canary / "canary-marker").write_text("new release", encoding="utf-8")
+        git(canary, "add", "canary-marker")
+        git(canary, "commit", "-m", "Canary update")
+        git(canary, "push", "origin", "main")
+
+    retry = run(snapshot())
+    assert retry.returncode == 0, retry.stderr
+    assert json.loads(git(remote, "show", "main:stats/latest.json")) == snapshot()
+    assert json.loads(git(remote, "show", "main:stats/2026-12-25.json")) == snapshot()
+    if canary_update:
+        assert git(remote, "show", "main:canary-marker") == b"new release"

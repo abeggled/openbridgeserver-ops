@@ -49,6 +49,9 @@ zugestimmt haben ([openbridgeserver#1235](https://github.com/abeggled/openbridge
 Server sammelt die Zahlen über den Telemetrie-Container und veröffentlicht sie mit
 [`scripts/publish_stats.py`](scripts/publish_stats.py). Das Skript prüft den Export vor dem Commit
 und Push auf `main`. Scheitert die Prüfung, bleiben die zuletzt veröffentlichten Dateien erhalten.
+Jeder Lauf verwendet einen temporären Checkout des aktuellen `origin/main`. Nach einem
+fehlgeschlagenen Push kann der Job erneut ausgeführt werden, auch wenn `main` inzwischen
+einen Canary-Commit erhalten hat.
 
 Die Zahlen umfassen die letzten 90 Tage; `active_7d` und `active_30d` zählen Installationen, die
 sich in diesem Zeitraum gemeldet haben. Werte mit weniger als fünf Installationen stehen
