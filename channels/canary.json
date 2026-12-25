@@ -3,13 +3,13 @@
   "version": "2026.12.0",
   "docker": {
     "image": "ghcr.io/abeggled/openbridgeserver",
-    "digest": "sha256:c6f7cf548ae2cd27e19bde7337dde399ab87e5fbae88597d02301349d5ab3265"
+    "digest": "sha256:0b8f0575641248b23ba17259d0a6faedb67fe0196cf0ab326508356c99b678cc"
   },
   "lxc": {
     "version": "2026.12.0",
     "asset_url": "https://github.com/abeggled/openbridgeserver/releases/download/2026.12.0/openbridgeserver-app-bundle_2026.12.0.tar.gz",
     "sha256": "6bb9a2264812982312802922ff2c3f1a123a3de0faddd5c9c6679764cc86051b"
   },
-  "promoted_at": "2026-12-25T16:42:15Z",
+  "promoted_at": "2026-12-25T16:46:50Z",
   "promoted_by": "abeggled"
 }
