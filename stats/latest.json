@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-25",
+  "total": 0,
+  "active_7d": 0,
+  "active_30d": 0,
+  "version": {},
+  "channel": {},
+  "platform": {},
+  "arch": {},
+  "os_id": {},
+  "python": {},
+  "features": {
+    "total": 0,
+    "adapters": {},
+    "datapoints_bucket": {},
+    "history_backend": {},
+    "logic_graphs_bucket": {}
+  }
+}
