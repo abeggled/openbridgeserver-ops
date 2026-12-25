@@ -86,7 +86,15 @@ zusätzliches Secret nötig, da alles same-repo passiert).
 2. Das Token als Repository-Secret `OPS_REPO_TOKEN` im Hauptrepo hinterlegen
    (Settings → Secrets and variables → Actions).
 3. Für die Nutzungsstatistik: auf dem Server einen Deploy Key mit Schreibrecht für dieses Repo
-   anlegen. Im Deployment-Checkout von `main` den täglichen Lauf einrichten, zum Beispiel
+   anlegen. Vor dem ersten Lauf als Benutzer, unter dem der Cronjob läuft, die Git-Identität
+   im Deployment-Checkout von `main` setzen. Name und E-Mail sind Beispiele für die Statistik-Commits.
+
+   ```sh
+   git -C /pfad/openbridgeserver-ops config --local user.name "OBS Telemetrie"
+   git -C /pfad/openbridgeserver-ops config --local user.email "obs-telemetry@example.invalid"
+   ```
+
+   Danach den täglichen Lauf für diesen Benutzer einrichten, zum Beispiel
    `17 3 * * * python3 /pfad/openbridgeserver-ops/scripts/publish_stats.py`.
    Der Telemetrie-Container heisst standardmässig `telemetry`. Bei einem anderen Namen
    `TELEMETRY_CONTAINER` setzen. Einen bestehenden Cron-Eintrag für `telemetry/daily.sh`
