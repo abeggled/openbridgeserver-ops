@@ -46,8 +46,9 @@ werden unabhängig voneinander befüllt/promotet.
 Unter `stats/` liegt die zusammengefasste, anonyme Nutzungsstatistik der Installationen, die ihr
 zugestimmt haben ([openbridgeserver#1235](https://github.com/abeggled/openbridgeserver/issues/1235)):
 `stats/latest.json` und ein Stand pro Tag als `stats/YYYY-MM-DD.json`. Ein täglicher Lauf auf dem
-Server ([`telemetry/daily.sh`](https://github.com/abeggled/openbridge-www/blob/main/telemetry/daily.sh))
-committet sie direkt auf `main`.
+Server sammelt die Zahlen über den Telemetrie-Container und veröffentlicht sie mit
+[`scripts/publish_stats.py`](scripts/publish_stats.py). Das Skript prüft den Export vor dem Commit
+und Push auf `main`. Scheitert die Prüfung, bleiben die zuletzt veröffentlichten Dateien erhalten.
 
 Die Zahlen umfassen die letzten 90 Tage; `active_7d` und `active_30d` zählen Installationen, die
 sich in diesem Zeitraum gemeldet haben. Werte mit weniger als fünf Installationen stehen
@@ -82,6 +83,10 @@ zusätzliches Secret nötig, da alles same-repo passiert).
 2. Das Token als Repository-Secret `OPS_REPO_TOKEN` im Hauptrepo hinterlegen
    (Settings → Secrets and variables → Actions).
 3. Für die Nutzungsstatistik: auf dem Server einen Deploy Key mit Schreibrecht für dieses Repo
-   anlegen und `daily.sh` einrichten (Anleitung in `openbridge-www/telemetry/README.md`).
+   anlegen. Im Deployment-Checkout von `main` den täglichen Lauf einrichten, zum Beispiel
+   `17 3 * * * python3 /pfad/openbridgeserver-ops/scripts/publish_stats.py`.
+   Der Telemetrie-Container heisst standardmässig `telemetry`. Bei einem anderen Namen
+   `TELEMETRY_CONTAINER` setzen. Einen bestehenden Cron-Eintrag für `telemetry/daily.sh`
+   aus `openbridge-www` durch diesen Eintrag ersetzen.
 4. Optional: Branch Protection auf `main` in diesem Repo aktivieren, Required Status Check =
    der `test`-Job aus `.github/workflows/test.yml`.
