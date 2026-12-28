@@ -1,39 +1,39 @@
 {
-  "date": "2026-12-27",
-  "total": 3,
-  "active_7d": 3,
-  "active_30d": 3,
+  "date": "2026-12-28",
+  "total": 4,
+  "active_7d": 4,
+  "active_30d": 4,
   "version": {
-    "other": 3
+    "other": 4
   },
   "channel": {
-    "other": 3
+    "other": 4
   },
   "platform": {
-    "other": 3
+    "other": 4
   },
   "arch": {
-    "other": 3
+    "other": 4
   },
   "os_id": {
-    "other": 3
+    "other": 4
   },
   "python": {
-    "other": 3
+    "other": 4
   },
   "features": {
-    "total": 2,
+    "total": 3,
     "adapters": {
-      "other": 7
+      "other": 13
     },
     "datapoints_bucket": {
-      "other": 2
+      "other": 3
     },
     "history_backend": {
-      "other": 2
+      "other": 3
     },
     "logic_graphs_bucket": {
-      "other": 2
+      "other": 3
     }
   }
 }
