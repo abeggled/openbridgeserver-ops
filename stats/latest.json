@@ -1,26 +1,26 @@
 {
-  "date": "2026-12-28",
-  "total": 6,
-  "active_7d": 6,
-  "active_30d": 6,
+  "date": "2026-12-29",
+  "total": 7,
+  "active_7d": 7,
+  "active_30d": 7,
   "version": {
-    "other": 6
+    "other": 7
   },
   "channel": {
-    "other": 6
+    "other": 7
   },
   "platform": {
-    "other": 6
+    "other": 7
   },
   "arch": {
-    "x86_64": 6
+    "x86_64": 7
   },
   "os_id": {
-    "ubuntu": 5,
+    "ubuntu": 6,
     "other": 1
   },
   "python": {
-    "3.14": 5,
+    "3.14": 6,
     "other": 1
   },
   "features": {

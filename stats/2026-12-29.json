@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-29",
+  "total": 7,
+  "active_7d": 7,
+  "active_30d": 7,
+  "version": {
+    "other": 7
+  },
+  "channel": {
+    "other": 7
+  },
+  "platform": {
+    "other": 7
+  },
+  "arch": {
+    "x86_64": 7
+  },
+  "os_id": {
+    "ubuntu": 6,
+    "other": 1
+  },
+  "python": {
+    "3.14": 6,
+    "other": 1
+  },
+  "features": {
+    "total": 6,
+    "adapters": {
+      "knx": 5,
+      "other": 16
+    },
+    "datapoints_bucket": {
+      "<10k": 5,
+      "other": 1
+    },
+    "history_backend": {
+      "sqlite": 5,
+      "other": 1
+    },
+    "logic_graphs_bucket": {
+      "other": 6
+    }
+  }
+}
