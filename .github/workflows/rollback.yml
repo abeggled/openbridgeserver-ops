@@ -1,0 +1,64 @@
+name: Roll back channel
+
+# One channel per kind of build (openbridgeserver#1639): the build workflows of
+# openbridgeserver write canary (nightly), staging (RC) and stable (release)
+# themselves. This workflow only puts a channel back on an earlier build.
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel to roll back."
+        type: choice
+        options:
+          - canary
+          - staging
+          - stable
+        required: true
+      ref:
+        description: "Optional git ref/SHA to restore channels/<channel>.json from. Leave empty for the newest earlier complete build with another version."
+        required: false
+
+permissions: {}
+
+jobs:
+  rollback:
+    name: rollback ${{ inputs.channel }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Restore earlier manifest
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          REF: ${{ inputs.ref }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: |
+          python3 scripts/rollback.py \
+            --channel "$CHANNEL" \
+            --ref "$REF" \
+            --actor "$GITHUB_ACTOR"
+
+      - name: Commit and push
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          if git diff --quiet -- "channels/$CHANNEL.json"; then
+            echo "No changes — channels/$CHANNEL.json already matches the resolved revision."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "channels/$CHANNEL.json"
+          git commit -m "chore(channel): roll back $CHANNEL"
+          git push origin HEAD:main
