@@ -1,44 +1,47 @@
 {
-  "date": "2026-12-29",
-  "total": 7,
-  "active_7d": 7,
-  "active_30d": 7,
+  "date": "2026-12-30",
+  "total": 10,
+  "active_7d": 10,
+  "active_30d": 10,
   "version": {
-    "other": 7
+    "other": 10
   },
   "channel": {
-    "other": 7
+    "nightly": 6,
+    "other": 4
   },
   "platform": {
-    "other": 7
+    "lxc": 6,
+    "other": 4
   },
   "arch": {
-    "x86_64": 7
+    "x86_64": 10
   },
   "os_id": {
-    "ubuntu": 6,
-    "other": 1
+    "ubuntu": 8,
+    "other": 2
   },
   "python": {
-    "3.14": 6,
+    "3.14": 9,
     "other": 1
   },
   "features": {
-    "total": 6,
+    "total": 8,
     "adapters": {
-      "knx": 5,
-      "other": 16
+      "knx": 7,
+      "other": 19
     },
     "datapoints_bucket": {
-      "<10k": 5,
-      "other": 1
+      "<10k": 6,
+      "other": 2
     },
     "history_backend": {
-      "sqlite": 5,
+      "sqlite": 7,
       "other": 1
     },
     "logic_graphs_bucket": {
-      "other": 6
+      "<10": 5,
+      "other": 3
     }
   }
 }
