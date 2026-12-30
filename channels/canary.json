@@ -6,7 +6,11 @@
     "digest": "sha256:c0f1aa14628d3be07549e7e4a87f47e4c83281358c1e949f95a6c987681abef3",
     "version": "nightly-20261230"
   },
-  "lxc": null,
-  "promoted_at": "2026-12-30T09:22:37Z",
+  "lxc": {
+    "asset_url": "https://github.com/open-bridge-project/openbridgeserver/releases/download/nightly-20261230/openbridgeserver-app-bundle_nightly-20261230.tar.gz",
+    "sha256": "32a9cc122953070d5bde5df4e75b6ffe32193a6922cc43e7df44a8427b1dc664",
+    "version": "nightly-20261230"
+  },
+  "promoted_at": "2026-12-30T09:36:19Z",
   "promoted_by": "abeggled"
 }
