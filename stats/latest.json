@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "total": 10,
   "active_7d": 10,
   "active_30d": 10,
@@ -29,7 +29,7 @@
     "total": 8,
     "adapters": {
       "knx": 7,
-      "other": 19
+      "other": 20
     },
     "datapoints_bucket": {
       "<10k": 6,
