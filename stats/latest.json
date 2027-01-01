@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "total": 10,
   "active_7d": 10,
   "active_30d": 10,
@@ -28,20 +28,20 @@
   "features": {
     "total": 8,
     "adapters": {
-      "knx": 7,
+      "knx": 8,
       "other": 20
     },
     "datapoints_bucket": {
-      "<10k": 6,
-      "other": 2
+      "<10k": 7,
+      "other": 1
     },
     "history_backend": {
       "sqlite": 7,
       "other": 1
     },
     "logic_graphs_bucket": {
-      "<10": 5,
-      "other": 3
+      "<10": 6,
+      "other": 2
     }
   }
 }
