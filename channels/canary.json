@@ -1,16 +1,16 @@
 {
   "channel": "canary",
-  "version": "nightly-20270101",
+  "version": "nightly-20270102",
   "docker": {
     "image": "ghcr.io/open-bridge-project/openbridgeserver",
-    "digest": "sha256:b0708deaa9e2f8a7de933b830d4e766307d6479a2bee402b6ed45fec372516ab",
-    "version": "nightly-20270101"
+    "digest": "sha256:4ecc1c3dc4b60f6d027c613127d3c01c4ab5846d9a465940187b90cb613e0799",
+    "version": "nightly-20270102"
   },
   "lxc": {
     "asset_url": "https://github.com/open-bridge-project/openbridgeserver/releases/download/nightly-20270101/openbridgeserver-app-bundle_nightly-20270101.tar.gz",
     "sha256": "9c04d55c3bfe4637d72af3add01e8a5b481a8521d86e4ec6b9389b65d61d7cf1",
     "version": "nightly-20270101"
   },
-  "promoted_at": "2027-01-01T09:57:38Z",
+  "promoted_at": "2027-01-02T09:07:24Z",
   "promoted_by": "abeggled"
 }
